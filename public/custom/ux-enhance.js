@@ -60,7 +60,7 @@
       }
     }, true);
 
-    // 扫描首屏已经加载失败的图片
+    // 扫描首屏及动态重绘后的破损图片
     const scanBrokenIcons = () => {
       document.querySelectorAll('.site-card img').forEach((img) => {
         if (img.complete && img.naturalWidth === 0) {
@@ -69,6 +69,15 @@
       });
     };
     setTimeout(scanBrokenIcons, 400);
+    setTimeout(scanBrokenIcons, 1800);
+
+    const grid = document.getElementById('sitesGrid');
+    if (grid && typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(() => {
+        setTimeout(scanBrokenIcons, 300);
+      });
+      observer.observe(grid, { childList: true });
+    }
   }
 
   // ---------------- 2. 全局键盘快捷键（/, Ctrl/Cmd+K, ↑/↓/Enter, Esc） ----------------
@@ -119,13 +128,16 @@
         return;
       }
 
-      // 非输入状态按 '/' 聚焦搜索框
+      // 非输入状态按 '/' 聚焦搜索框（防止 '/' 字符泄漏进输入框）
       if (e.key === '/' && !isInputFocused && !e.ctrlKey && !e.metaKey && !e.altKey) {
         e.preventDefault();
+        e.stopPropagation();
         const input = getVisibleSearchInput();
         if (input) {
-          input.focus();
-          input.select();
+          requestAnimationFrame(() => {
+            input.focus();
+            input.select();
+          });
         }
         return;
       }

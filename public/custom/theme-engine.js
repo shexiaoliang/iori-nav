@@ -35,16 +35,19 @@
 
   function parseTweakcnInput(rawText) {
     const text = String(rawText || '').trim();
-    if (!text) return {};
+    if (!text || text.length > 51200) return {};
     // 1. 尝试 JSON 格式
     if (text.startsWith('{')) {
       try {
         const parsed = JSON.parse(text);
         const flat = {};
         const source = parsed.cssVars?.light || parsed.vars || parsed;
+        let count = 0;
         for (const [k, v] of Object.entries(source)) {
+          if (count >= 100) break;
           const cssKey = k.startsWith('--') ? k : `--${k}`;
           flat[cssKey] = v;
+          count += 1;
         }
         return sanitizeCssVars(flat);
       } catch {
@@ -55,8 +58,10 @@
     const vars = {};
     const regex = /(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+);/g;
     let match;
-    while ((match = regex.exec(text)) !== null) {
+    let count = 0;
+    while ((match = regex.exec(text)) !== null && count < 100) {
       vars[match[1]] = match[2];
+      count += 1;
     }
     return sanitizeCssVars(vars);
   }
@@ -89,12 +94,11 @@
 
     if (syncDarkMode) {
       const preset = PRESETS.find((p) => p.id === presetId);
-      if (preset && preset.dark !== null) {
-        document.documentElement.classList.toggle('dark', preset.dark);
-        try {
-          localStorage.setItem('theme', preset.dark ? 'dark' : 'light');
-        } catch { /* ignore */ }
-      }
+      const targetDark = preset && preset.dark !== null ? preset.dark : Boolean(state.dark);
+      document.documentElement.classList.toggle('dark', targetDark);
+      try {
+        localStorage.setItem('theme', targetDark ? 'dark' : 'light');
+      } catch { /* ignore */ }
     }
 
     let styleTag = document.getElementById(STYLE_TAG_ID);
@@ -240,10 +244,10 @@
     resetBtn.className = 'iori-theme-btn';
     resetBtn.textContent = '恢复默认';
     resetBtn.addEventListener('click', () => {
-      const next = { preset: 'default', customVars: {} };
+      const next = { preset: 'default', customVars: {}, dark: false };
       saveState(next, true);
       currentStateRef.current = next;
-      applyThemeState(next, false);
+      applyThemeState(next, true);
       textarea.value = '';
       refreshActiveChips();
       window.IoriHome?.showToast?.('已恢复默认主题');

@@ -177,6 +177,7 @@ label { display: block; color: #584f65; font-size: 12px; font-weight: 550; margi
 .input-wrap { position: relative; }
 .input-icon { position: absolute; top: 16px; left: 15px; width: 18px; height: 18px; color: #a99bb8; pointer-events: none; transition: color .2s; }
 input, select {
+  display: block;
   width: 100%;
   height: 50px;
   padding: 0 43px;
@@ -185,6 +186,7 @@ input, select {
   background: #fbfafc;
   color: var(--ink);
   font-size: 14px;
+  line-height: 48px;
   outline: none;
   transition: border-color .2s, box-shadow .2s, background .2s;
 }
@@ -212,7 +214,18 @@ input:-webkit-autofill { -webkit-box-shadow: 0 0 0 1000px #fbfafc inset; -webkit
 .password-toggle[aria-pressed="true"] .eye-slash { display: block; }
 .duration-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .duration-label span { color: #a59aac; font-size: 10px; font-weight: 400; }
-select { appearance: none; -webkit-appearance: none; font-size: 13px; }
+select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-image: none !important;
+  font-size: 13px;
+  line-height: 48px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+select::-ms-expand { display: none; }
+select::picker-icon { display: none !important; }
 .select-chevron { position: absolute; right: 16px; top: 17px; width: 16px; height: 16px; pointer-events: none; color: #a99bb8; }
 .field-hint { color: #82748f; font-size: 10px; line-height: 1.7; margin: 8px 0 0; }
 .turnstile-group { display: flex; justify-content: center; min-height: 65px; }

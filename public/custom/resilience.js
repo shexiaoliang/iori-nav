@@ -61,10 +61,7 @@
   async function refreshPublicSnapshot() {
     if (!navigator.onLine) return;
     try {
-      const [sitesRes, catsRes] = await Promise.all([
-        fetch('/api/config?page=1&pageSize=200', { credentials: 'omit' }),
-        fetch('/api/categories', { credentials: 'omit' }).catch(() => null),
-      ]);
+      const sitesRes = await fetch('/api/config?page=1&pageSize=200', { credentials: 'omit' });
       if (!sitesRes.ok) return;
       const sitesJson = await sitesRes.json();
       const rawSites = Array.isArray(sitesJson?.data) ? sitesJson.data : [];
@@ -77,17 +74,18 @@
           url: s.url || '',
           logo: s.logo || '',
           desc: s.desc || '',
+          catelog_id: s.catelog_id || null,
           catelog_name: s.catelog_name || '',
         }));
 
-      let publicCats = [];
-      if (catsRes && catsRes.ok) {
-        const catsJson = await catsRes.json().catch(() => null);
-        const rawCats = Array.isArray(catsJson?.data) ? catsJson.data : [];
-        publicCats = rawCats.filter((c) => !c.is_private).map((c) => ({ id: c.id, catelog: c.catelog }));
-      }
+      const catMap = new Map();
+      publicSites.forEach((s) => {
+        if (s.catelog_id && s.catelog_name && !catMap.has(s.catelog_id)) {
+          catMap.set(s.catelog_id, { id: s.catelog_id, catelog: s.catelog_name });
+        }
+      });
 
-      const snapshot = { ts: Date.now(), sites: publicSites, categories: publicCats };
+      const snapshot = { ts: Date.now(), sites: publicSites, categories: Array.from(catMap.values()) };
       localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot));
     } catch {
       // 网络波动时静默跳过，不覆盖已有快照

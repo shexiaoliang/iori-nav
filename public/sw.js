@@ -34,6 +34,24 @@ function isCacheableStaticRequest(request) {
 
 self.addEventListener('fetch', (event) => {
   if (!isCacheableStaticRequest(event.request)) return;
+  const url = new URL(event.request.url);
+
+  // features.json 采用网络优先，确保开关修改即时生效
+  if (url.pathname === '/custom/features.json') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        fetch(event.request)
+          .then((response) => {
+            if (response && response.ok && response.type === 'basic') {
+              cache.put(event.request, response.clone()).catch(() => {});
+            }
+            return response;
+          })
+          .catch(() => cache.match(event.request))
+      )
+    );
+    return;
+  }
 
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
