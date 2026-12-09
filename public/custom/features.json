@@ -19,10 +19,10 @@
     },
     "statusBadge": {
       "enabled": true,
-      "label": "服务监控在线",
+      "label": "全部服务在线",
       "status": "ok",
       "url": "https://status.789666888.xyz",
-      "uptimeApiUrl": "https://status.789666888.xyz/api/status"
+      "uptimeApiUrl": "https://status.789666888.xyz/api/data"
     }
   },
   "viewMode": {
