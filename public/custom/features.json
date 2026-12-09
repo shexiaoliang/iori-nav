@@ -5,17 +5,17 @@
     "showGreeting": true,
     "showLunar": true,
     "showWeather": true,
-    "weatherCity": "北京",
-    "weatherLat": 39.9042,
-    "weatherLon": 116.4074,
+    "weatherCity": "西安",
+    "weatherLat": 34.2658,
+    "weatherLon": 108.9541,
     "weatherAutoIp": true,
     "weatherCacheMinutes": 30,
     "avatar": {
       "enabled": true,
-      "text": "导",
+      "text": "XL",
       "imageUrl": "",
       "linkUrl": "/admin",
-      "title": "进入后台管理"
+      "title": "Xiaoliang She · 进入后台管理"
     },
     "statusBadge": {
       "enabled": false,

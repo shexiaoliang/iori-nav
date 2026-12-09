@@ -1,6 +1,6 @@
 // Minimal PWA Service Worker — caches ONLY static assets.
 // Strictly bypasses /admin, /api/, and dynamic HTML so private data is never cached.
-const CACHE_NAME = 'iori-nav-static-v1';
+const CACHE_NAME = 'iori-nav-static-v2';
 const STATIC_PREFIXES = ['/css/', '/js/', '/custom/'];
 const STATIC_EXACT = ['/favicon.svg', '/manifest.json'];
 
