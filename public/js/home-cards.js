@@ -52,7 +52,13 @@
     function getSitesForCatalog(catalogId) {
       const allSites = window.IORI_SITES || [];
       if (!catalogId) return allSites;
-      return allSites.filter(site => String(site.catelog_id) === String(catalogId));
+      const key = String(catalogId);
+      const allowed = window.IORI_LAYOUT_CONFIG?.categoryDescendants?.[key];
+      if (Array.isArray(allowed) && allowed.length > 0) {
+        const allowedSet = new Set(allowed.map(String));
+        return allSites.filter(site => allowedSet.has(String(site.catelog_id)));
+      }
+      return allSites.filter(site => String(site.catelog_id) === key);
     }
 
     function applyCardGridColumns() {

@@ -211,10 +211,27 @@ export async function onRequest(context) {
   let currentCatalogName = '';
   const catalogExists = requestedCatalogId !== null;
 
+  function collectDescendantIds(cat, out) {
+    if (!cat) return;
+    out.push(cat.id);
+    if (Array.isArray(cat.children)) {
+      cat.children.forEach(child => collectDescendantIds(child, out));
+    }
+  }
+
+  const categoryDescendants = {};
+  categoryMap.forEach((cat, id) => {
+    const ids = [];
+    collectDescendantIds(cat, ids);
+    if (ids.length > 1) {
+      categoryDescendants[String(id)] = ids.map(String);
+    }
+  });
+
   if (catalogExists) {
     const requestedCategory = categoryMap.get(requestedCatalogId);
     currentCatalogName = requestedCategory.catelog;
-    targetCategoryIds.push(requestedCatalogId);
+    collectDescendantIds(requestedCategory, targetCategoryIds);
   }
 
   const sites = targetCategoryIds.length > 0
@@ -524,6 +541,7 @@ export async function onRequest(context) {
     rememberLastCategory: S.home_remember_last_category,
     // 当前 SSR 已渲染的分类（用于前端 Auto-restore 判断是否可跳过重绘）
     ssrCatalogId: catalogExists ? requestedCatalogId : 'all',
+    categoryDescendants,
   }).replace(/</g, '\\u003c');
 
   // --- 一次性替换 </head> ---

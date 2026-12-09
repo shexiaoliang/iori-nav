@@ -34,23 +34,28 @@
 
   function handleIconError(img) {
     if (!img || !img.closest('.site-card')) return;
+    if (img.dataset.fallbackDone === '1') return;
     const step = Number(img.dataset.fallbackStep || '0');
     const { hostname, title } = getCardMeta(img);
 
     if (step === 0 && hostname) {
       img.dataset.fallbackStep = '1';
-      img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
+      img.src = `https://api.xinac.net/icon/?url=https://${encodeURIComponent(hostname)}`;
       return;
     }
     if (step === 1 && hostname) {
       img.dataset.fallbackStep = '2';
-      img.src = `https://api.xinac.net/icon/?url=https://${encodeURIComponent(hostname)}`;
+      img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
       return;
     }
-    if (step < 3) {
-      img.dataset.fallbackStep = '3';
-      img.src = makeLetterSvgDataUri(title);
-    }
+    img.dataset.fallbackStep = '3';
+    img.dataset.fallbackDone = '1';
+    img.src = makeLetterSvgDataUri(title);
+  }
+
+  function isIconBrokenOrBlank(img) {
+    if (!img.complete) return false;
+    return img.naturalWidth <= 2 || img.naturalHeight <= 2;
   }
 
   if (cfg.iconFallback) {
@@ -60,21 +65,33 @@
       }
     }, true);
 
-    // 扫描首屏及动态重绘后的破损图片
-    const scanBrokenIcons = () => {
+    document.addEventListener('load', (e) => {
+      const img = e.target;
+      if (img && img.tagName === 'IMG' && img.closest('.site-card') && isIconBrokenOrBlank(img)) {
+        handleIconError(img);
+      }
+    }, true);
+
+    // 扫描首屏及动态重绘后的破损/空白/超时图片
+    const scanBrokenIcons = (forcePending = false) => {
       document.querySelectorAll('.site-card img').forEach((img) => {
-        if (img.complete && img.naturalWidth === 0) {
+        if (img.dataset.fallbackDone === '1') return;
+        if (isIconBrokenOrBlank(img)) {
+          handleIconError(img);
+        } else if (forcePending && !img.complete) {
           handleIconError(img);
         }
       });
     };
-    setTimeout(scanBrokenIcons, 400);
-    setTimeout(scanBrokenIcons, 1800);
+    setTimeout(() => scanBrokenIcons(false), 500);
+    setTimeout(() => scanBrokenIcons(false), 1800);
+    setTimeout(() => scanBrokenIcons(true), 3500);
 
     const grid = document.getElementById('sitesGrid');
     if (grid && typeof MutationObserver !== 'undefined') {
       const observer = new MutationObserver(() => {
-        setTimeout(scanBrokenIcons, 300);
+        setTimeout(() => scanBrokenIcons(false), 400);
+        setTimeout(() => scanBrokenIcons(true), 3000);
       });
       observer.observe(grid, { childList: true });
     }

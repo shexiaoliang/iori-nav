@@ -14,8 +14,8 @@
       "enabled": true,
       "text": "XL",
       "imageUrl": "",
-      "linkUrl": "/admin",
-      "title": "Xiaoliang She · 进入后台管理"
+      "linkUrl": "",
+      "title": "Xiaoliang She"
     },
     "statusBadge": {
       "enabled": false,
@@ -44,6 +44,15 @@
     "enabled": true,
     "iconFallback": true,
     "keyboardShortcuts": true
+  },
+  "wallpaperGallery": {
+    "enabled": true
+  },
+  "effects": {
+    "enabled": true
+  },
+  "pet": {
+    "enabled": true
   },
   "pwa": {
     "enabled": true
