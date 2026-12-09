@@ -1,0 +1,456 @@
+/* ============================================================
+ * iori-nav 模块化增强样式（public/custom/themes.css）
+ * 涵盖：顶栏仪表盘、视图模式切换、主题皮肤引擎、快捷键高亮、容灾提示
+ * ============================================================ */
+
+:root {
+  --custom-accent: #416d9d;
+  --custom-accent-soft: rgba(65, 109, 157, 0.14);
+  --custom-surface: rgba(255, 255, 255, 0.78);
+  --custom-surface-border: rgba(255, 255, 255, 0.45);
+  --custom-text: #1f2937;
+  --custom-muted: #6b7280;
+}
+
+.dark {
+  --custom-surface: rgba(17, 24, 39, 0.72);
+  --custom-surface-border: rgba(255, 255, 255, 0.12);
+  --custom-text: #f3f4f6;
+  --custom-muted: #9ca3af;
+}
+
+/* ---------------- 模块 A：顶栏智能仪表盘 ---------------- */
+.iori-widget-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.9rem;
+  max-width: 64rem;
+  margin: 0 auto 1.25rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  background: var(--custom-surface);
+  border: 1px solid var(--custom-surface-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  color: var(--custom-text);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.iori-widget-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.iori-widget-divider {
+  width: 1px;
+  height: 0.9rem;
+  background: rgba(107, 114, 128, 0.3);
+}
+
+.iori-widget-clock {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  color: var(--custom-accent);
+}
+
+.iori-widget-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 9999px;
+  background: var(--custom-accent);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease;
+}
+
+.iori-widget-avatar:hover {
+  transform: scale(1.08);
+}
+
+.iori-widget-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.iori-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+  text-decoration: none;
+}
+
+.dark .iori-status-badge {
+  color: #34d399;
+}
+
+.iori-status-badge.is-warn {
+  background: rgba(245, 158, 11, 0.16);
+  color: #d97706;
+}
+
+.iori-status-badge.is-down {
+  background: rgba(239, 68, 68, 0.16);
+  color: #dc2626;
+}
+
+.iori-status-dot {
+  width: 0.48rem;
+  height: 0.48rem;
+  border-radius: 9999px;
+  background: currentColor;
+}
+
+@media (max-width: 640px) {
+  .iori-widget-bar {
+    border-radius: 1rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.78rem;
+    gap: 0.35rem 0.6rem;
+  }
+  .iori-widget-divider {
+    display: none;
+  }
+}
+
+/* ---------------- 模块 B：视图模式切换（卡片 / APP / 紧凑） ---------------- */
+.iori-custom-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  height: 2.35rem;
+  min-width: 2.35rem;
+  padding: 0 0.6rem;
+  border-radius: 0.75rem;
+  background: var(--custom-surface);
+  border: 1px solid var(--custom-surface-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--custom-text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.iori-custom-action-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--custom-accent);
+}
+
+/* APP 极简图标视图 */
+body.iori-view-app #sitesGrid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important;
+  gap: 0.9rem !important;
+}
+
+body.iori-view-app #sitesGrid .site-card {
+  height: auto !important;
+  text-align: center;
+}
+
+body.iori-view-app #sitesGrid .site-card-content {
+  padding: 0.85rem 0.5rem !important;
+  align-items: center;
+}
+
+body.iori-view-app #sitesGrid .site-card-content > a,
+body.iori-view-app #sitesGrid .site-card-content > a > div:first-child {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+body.iori-view-app #sitesGrid .site-icon {
+  margin-right: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+body.iori-view-app #sitesGrid .site-icon img {
+  width: 3rem !important;
+  height: 3rem !important;
+  border-radius: 0.85rem !important;
+}
+
+body.iori-view-app #sitesGrid .site-title {
+  font-size: 0.82rem !important;
+  max-width: 100%;
+  text-align: center;
+  margin: 0 !important;
+}
+
+body.iori-view-app #sitesGrid .site-card p,
+body.iori-view-app #sitesGrid .site-card .site-category,
+body.iori-view-app #sitesGrid .site-card .copy-btn,
+body.iori-view-app #sitesGrid .site-card .mt-3 {
+  display: none !important;
+}
+
+/* 紧凑高密度视图 */
+body.iori-view-compact #sitesGrid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)) !important;
+  gap: 0.6rem !important;
+}
+
+body.iori-view-compact #sitesGrid .site-card {
+  height: auto !important;
+}
+
+body.iori-view-compact #sitesGrid .site-card-content {
+  padding: 0.6rem 0.75rem !important;
+}
+
+body.iori-view-compact #sitesGrid .site-icon {
+  margin-right: 0.6rem !important;
+}
+
+body.iori-view-compact #sitesGrid .site-icon img {
+  width: 1.75rem !important;
+  height: 1.75rem !important;
+  border-radius: 0.45rem !important;
+}
+
+body.iori-view-compact #sitesGrid .site-title {
+  font-size: 0.86rem !important;
+}
+
+body.iori-view-compact #sitesGrid .site-card p,
+body.iori-view-compact #sitesGrid .site-card .site-category,
+body.iori-view-compact #sitesGrid .site-card .mt-3 {
+  display: none !important;
+}
+
+/* ---------------- 模块 C：主题皮肤引擎 & 面板 ---------------- */
+html[data-custom-theme="minimal-white"] {
+  --custom-accent: #2563eb;
+  --custom-surface: rgba(255, 255, 255, 0.92);
+  --custom-surface-border: rgba(226, 232, 240, 0.9);
+  --custom-text: #0f172a;
+}
+html[data-custom-theme="minimal-white"] #fixed-background {
+  background-color: #f8fafc !important;
+}
+html[data-custom-theme="minimal-white"] #fixed-background img {
+  opacity: 0.14;
+}
+
+html[data-custom-theme="deep-space"] {
+  --custom-accent: #60a5fa;
+  --custom-surface: rgba(15, 23, 42, 0.78);
+  --custom-surface-border: rgba(148, 163, 184, 0.22);
+  --custom-text: #e2e8f0;
+}
+html[data-custom-theme="deep-space"] #fixed-background {
+  background: radial-gradient(circle at top right, #1e293b 0%, #090d16 70%) !important;
+}
+html[data-custom-theme="deep-space"] #fixed-background img {
+  opacity: 0.28;
+}
+
+html[data-custom-theme="claude-warm"] {
+  --custom-accent: #c96442;
+  --custom-surface: rgba(250, 246, 238, 0.88);
+  --custom-surface-border: rgba(217, 198, 176, 0.65);
+  --custom-text: #2d2621;
+}
+html[data-custom-theme="claude-warm"] #fixed-background {
+  background: linear-gradient(135deg, #f5efe4 0%, #ede4d3 100%) !important;
+}
+html[data-custom-theme="claude-warm"] #fixed-background img {
+  opacity: 0.18;
+}
+
+html[data-custom-theme="cyber-violet"] {
+  --custom-accent: #a855f7;
+  --custom-surface: rgba(24, 18, 43, 0.78);
+  --custom-surface-border: rgba(168, 85, 247, 0.35);
+  --custom-text: #f3e8ff;
+}
+html[data-custom-theme="cyber-violet"] #fixed-background {
+  background: linear-gradient(135deg, #161128 0%, #261742 55%, #121826 100%) !important;
+}
+html[data-custom-theme="cyber-violet"] #fixed-background img {
+  opacity: 0.25;
+}
+
+html[data-custom-theme="forest-emerald"] {
+  --custom-accent: #10b981;
+  --custom-surface: rgba(13, 35, 30, 0.78);
+  --custom-surface-border: rgba(16, 185, 129, 0.3);
+  --custom-text: #ecfdf5;
+}
+html[data-custom-theme="forest-emerald"] #fixed-background {
+  background: linear-gradient(135deg, #0b221c 0%, #11352b 60%, #0a1916 100%) !important;
+}
+html[data-custom-theme="forest-emerald"] #fixed-background img {
+  opacity: 0.25;
+}
+
+/* 主题自定义弹窗 */
+.iori-theme-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.iori-theme-modal-backdrop.open {
+  display: flex;
+}
+
+.iori-theme-modal {
+  width: 100%;
+  max-width: 30rem;
+  max-height: 88vh;
+  overflow-y: auto;
+  border-radius: 1rem;
+  background: #ffffff;
+  color: #111827;
+  padding: 1.25rem;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+}
+
+.dark .iori-theme-modal {
+  background: #111827;
+  color: #f3f4f6;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.iori-theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.iori-theme-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.iori-theme-chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--custom-accent);
+}
+
+.iori-theme-chip.active {
+  border-color: var(--custom-accent);
+  background: var(--custom-accent-soft);
+}
+
+.iori-theme-swatch {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.iori-theme-textarea {
+  width: 100%;
+  min-height: 6.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  resize: vertical;
+}
+
+.iori-theme-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.iori-theme-btn {
+  padding: 0.45rem 0.85rem;
+  border-radius: 0.55rem;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  background: transparent;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.iori-theme-btn.primary {
+  background: var(--custom-accent);
+  border-color: var(--custom-accent);
+  color: #ffffff;
+}
+
+/* ---------------- 模块 E：快捷键搜索结果选中高亮 ---------------- */
+.site-card.iori-kbd-selected {
+  outline: 2.5px solid var(--custom-accent) !important;
+  outline-offset: 2px;
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 12px 28px rgba(65, 109, 157, 0.25) !important;
+}
+
+/* ---------------- 模块 D：离线容灾提示徽章 ---------------- */
+.iori-offline-banner {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 9999px;
+  background: rgba(17, 24, 39, 0.88);
+  color: #f9fafb;
+  font-size: 0.8rem;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(8px);
+}

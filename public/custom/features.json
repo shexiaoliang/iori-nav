@@ -1,0 +1,51 @@
+{
+  "widgetBar": {
+    "enabled": true,
+    "showClock": true,
+    "showGreeting": true,
+    "showLunar": true,
+    "showWeather": true,
+    "weatherCity": "北京",
+    "weatherLat": 39.9042,
+    "weatherLon": 116.4074,
+    "weatherAutoIp": true,
+    "weatherCacheMinutes": 30,
+    "avatar": {
+      "enabled": true,
+      "text": "导",
+      "imageUrl": "",
+      "linkUrl": "/admin",
+      "title": "进入后台管理"
+    },
+    "statusBadge": {
+      "enabled": false,
+      "label": "服务运行正常",
+      "status": "ok",
+      "url": "",
+      "uptimeApiUrl": ""
+    }
+  },
+  "viewMode": {
+    "enabled": true,
+    "defaultMode": "card"
+  },
+  "themeEngine": {
+    "enabled": true,
+    "defaultPreset": "default"
+  },
+  "resilience": {
+    "enabled": true,
+    "doubleClickFooterAdmin": true,
+    "tripleClickLogoAdmin": true,
+    "enableOfflineCache": true,
+    "cacheMaxAgeHours": 72
+  },
+  "uxEnhance": {
+    "enabled": true,
+    "iconFallback": true,
+    "keyboardShortcuts": true
+  },
+  "pwa": {
+    "enabled": true
+  }
+}
