@@ -17,6 +17,13 @@
   ];
 
   function initRotatingSignature() {
+    // 覆盖原生内联 color: #1f2937 !important，确保深色/壁纸背景下“全部收藏 · 136 个书签”清晰醒目
+    const heading = document.querySelector('[data-role="list-heading"]');
+    if (heading && document.body.classList.contains('custom-wallpaper')) {
+      heading.style.setProperty('color', 'rgba(255, 255, 255, 0.96)', 'important');
+      heading.style.textShadow = '0 2px 10px rgba(0, 0, 0, 0.6)';
+    }
+
     const el = document.getElementById('hitokoto_text');
     if (!el) return;
     let idx = Math.floor(Math.random() * SIGNATURES.length);
