@@ -405,7 +405,18 @@ body.custom-wallpaper [data-role="list-heading"] {
   100% { background-position: 260% center; }
 }
 
-/* ---------------- 4. 卡片 / APP / 紧凑视图：悬停长标题左右平滑滚动 ---------------- */
+/* ---------------- 4. 卡片 / APP / 紧凑视图：悬停长标题无缝无限循环滚动 + 保持图标常显 ---------------- */
+.site-card:not(.style-2):not(.style-3):hover .site-icon {
+  width: 2.5rem !important;
+  margin-right: 1rem !important;
+  opacity: 1 !important;
+  transform: scale(1.06);
+}
+
+.site-card:not(.style-2):not(.style-3):hover .site-title {
+  transform: none !important;
+}
+
 .site-title.iori-marquee-host {
   overflow: hidden !important;
   text-overflow: clip !important;
@@ -413,19 +424,35 @@ body.custom-wallpaper [data-role="list-heading"] {
 }
 
 .site-title .iori-marquee-track {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   white-space: nowrap;
   will-change: transform;
-  transition: transform 0.25s ease;
+}
+
+.site-title .iori-marquee-dup {
+  display: none;
+  padding-left: 2.2rem;
+}
+
+.site-card:hover .site-title .iori-marquee-track.is-overflowing .iori-marquee-dup {
+  display: inline-block;
 }
 
 .site-card:hover .site-title .iori-marquee-track.is-overflowing {
-  animation: iori-title-marquee var(--marquee-dur, 5s) ease-in-out infinite alternate;
+  animation: iori-title-marquee-loop var(--marquee-dur, 6s) linear infinite;
 }
 
-@keyframes iori-title-marquee {
-  0%, 15% { transform: translateX(0); }
-  85%, 100% { transform: translateX(var(--marquee-dist, -40px)); }
+@keyframes iori-title-marquee-loop {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* 单行横向滚动栏的子分类下拉菜单（fixed 脱离裁切） */
+#horizontalCategoryNav .dropdown-menu.iori-fixed-dropdown {
+  position: fixed !important;
+  z-index: 9995 !important;
+  margin-top: 0 !important;
 }
 
 /* 紧凑高密度视图 */

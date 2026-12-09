@@ -100,10 +100,35 @@
     setTimeout(() => scanBrokenIcons(true), 3500);
 
     const grid = document.getElementById('sitesGrid');
+    // 监听懒加载卡片进入视口，避免滚动到下方后破图/超时图标漏检
+    const watchLazyIcons = () => {
+      if (typeof IntersectionObserver === 'undefined') return;
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const img = entry.target;
+          io.unobserve(img);
+          if (img.dataset.fallbackDone === '1') return;
+          if (isIconBrokenOrBlank(img)) {
+            handleIconError(img);
+          } else if (!img.complete) {
+            setTimeout(() => {
+              if (img.dataset.fallbackDone !== '1' && (!img.complete || isIconBrokenOrBlank(img))) {
+                handleIconError(img);
+              }
+            }, 2200);
+          }
+        });
+      }, { rootMargin: '120px' });
+      document.querySelectorAll('.site-card img').forEach((img) => io.observe(img));
+    };
+    watchLazyIcons();
+
     if (grid && typeof MutationObserver !== 'undefined') {
       const observer = new MutationObserver(() => {
         setTimeout(() => scanBrokenIcons(false), 400);
         setTimeout(() => scanBrokenIcons(true), 3000);
+        watchLazyIcons();
       });
       observer.observe(grid, { childList: true });
     }
@@ -219,7 +244,7 @@
     });
   }
 
-  // ---------------- 3. 分类栏单行滚轮横向滚动 + 卡片/APP/紧凑视图标题悬停跑马灯 ----------------
+  // ---------------- 3. 分类栏单行滚轮横向滚动 + 子分类下拉防裁切 + 标题无限循环滚动 ----------------
   const navBar = document.getElementById('horizontalCategoryNav');
   if (navBar) {
     navBar.addEventListener('wheel', (e) => {
@@ -228,6 +253,21 @@
         navBar.scrollLeft += e.deltaY;
       }
     }, { passive: false });
+
+    // 让子分类下拉菜单使用 fixed 定位脱离横向滚动容器裁切
+    const positionDropdown = (wrapper) => {
+      const menu = wrapper.querySelector(':scope > .dropdown-menu');
+      if (!menu) return;
+      const rect = wrapper.getBoundingClientRect();
+      menu.classList.add('iori-fixed-dropdown');
+      menu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 200))}px`;
+      menu.style.top = `${rect.bottom + 4}px`;
+    };
+
+    navBar.querySelectorAll(':scope > .menu-item-wrapper').forEach((wrapper) => {
+      wrapper.addEventListener('mouseenter', () => positionDropdown(wrapper));
+      wrapper.addEventListener('click', () => positionDropdown(wrapper));
+    });
   }
 
   function initHoverMarquee() {
@@ -245,16 +285,23 @@
         const text = titleEl.textContent || '';
         track = document.createElement('span');
         track.className = 'iori-marquee-track';
-        track.textContent = text;
+        const primary = document.createElement('span');
+        primary.className = 'iori-marquee-primary';
+        primary.textContent = text;
+        const dup = document.createElement('span');
+        dup.className = 'iori-marquee-dup';
+        dup.textContent = text;
+        dup.setAttribute('aria-hidden', 'true');
+        track.append(primary, dup);
         titleEl.textContent = '';
         titleEl.appendChild(track);
         titleEl.classList.add('iori-marquee-host');
       }
 
-      const overflow = Math.ceil(track.scrollWidth - titleEl.clientWidth);
+      const primaryEl = track.querySelector('.iori-marquee-primary');
+      const overflow = Math.ceil((primaryEl?.scrollWidth || 0) - titleEl.clientWidth);
       if (overflow > 4) {
-        const duration = Math.max(2.6, Math.min(9, overflow / 34 + 1.8));
-        track.style.setProperty('--marquee-dist', `-${overflow + 8}px`);
+        const duration = Math.max(4.5, Math.min(14, (primaryEl.scrollWidth + 40) / 36));
         track.style.setProperty('--marquee-dur', `${duration.toFixed(2)}s`);
         track.classList.add('is-overflowing');
       } else {

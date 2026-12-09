@@ -161,57 +161,13 @@
       '不要总盯着屏幕啦，远眺一下保护眼睛哟 👀',
     ];
 
-    const MOODS = ['happy', 'wink', 'shy', 'excited'];
+    const MOODS = [
+      { badge: '⚡', anim: 'translateY(0) rotate(0deg) scale(1)' },
+      { badge: '😜', anim: 'translateY(-4px) rotate(-6deg) scale(1.04)' },
+      { badge: '🍪', anim: 'translateY(-2px) rotate(5deg) scale(1.02)' },
+      { badge: '✨', anim: 'translateY(-6px) rotate(-3deg) scale(1.05)' },
+    ];
     let currentMoodIdx = 0;
-
-    function renderShinChanSvg(mood) {
-      const leftEye = mood === 'wink'
-        ? '<path d="M27 39 Q32 35 37 39" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>'
-        : '<circle cx="32" cy="39" r="4.6" fill="#111"/><circle class="pet-pupil" cx="33.2" cy="37.8" r="1.6" fill="#fff"/>';
-      const rightEye = mood === 'excited'
-        ? '<path d="M44 39 Q49 34 54 39" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>'
-        : '<circle cx="49" cy="39" r="4.6" fill="#111"/><circle class="pet-pupil" cx="50.2" cy="37.8" r="1.6" fill="#fff"/>';
-      const mouth = mood === 'excited'
-        ? '<ellipse cx="40" cy="52" rx="6" ry="5" fill="#ef4444" stroke="#111" stroke-width="1.8"/>'
-        : mood === 'shy'
-          ? '<path d="M36 51 Q40 54 44 51" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>'
-          : '<path d="M35 50 Q40 56 46 50" fill="#ef4444" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>';
-      const blushOpacity = mood === 'shy' ? '0.8' : '0.45';
-      const leftArm = mood === 'excited'
-        ? '<path d="M25 65 Q12 52 15 44" fill="none" stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round"/>'
-        : '<path d="M25 66 Q16 70 14 63" fill="none" stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round"/>';
-      const rightArm = mood === 'wink' || mood === 'excited'
-        ? '<path d="M55 65 Q68 52 65 44" fill="none" stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round"/>'
-        : '<path d="M55 66 Q64 70 66 63" fill="none" stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round"/>';
-
-      return `
-        <svg viewBox="0 0 80 96" width="100%" height="100%" aria-hidden="true">
-          <!-- 招牌圆润小脸与肉肉脸颊 -->
-          <path d="M18 36 C16 20, 27 12, 41 12 C56 12, 65 21, 63 36 C65 48, 57 59, 41 59 C23 59, 14 50, 18 36 Z" fill="#fed7aa" stroke="#1f2937" stroke-width="2.2"/>
-          <!-- 经典黑短发 -->
-          <path d="M18 33 C17 18, 28 10, 41 10 C55 10, 64 19, 63 32 C58 23, 50 20, 41 20 C31 20, 23 24, 18 33 Z" fill="#18181b"/>
-          <!-- 左耳 -->
-          <circle cx="16" cy="40" r="4.5" fill="#fed7aa" stroke="#1f2937" stroke-width="2"/>
-          <!-- 灵魂浓黑粗眉 -->
-          <path d="M24 29 Q31 23 38 28" fill="none" stroke="#111" stroke-width="4.8" stroke-linecap="round"/>
-          <path d="M43 28 Q50 23 57 29" fill="none" stroke="#111" stroke-width="4.8" stroke-linecap="round"/>
-          <!-- 眼睛 -->
-          ${leftEye}
-          ${rightEye}
-          <!-- 腮红 -->
-          <ellipse cx="24" cy="46" rx="4.2" ry="2.4" fill="#fb7185" opacity="${blushOpacity}"/>
-          <ellipse cx="56" cy="46" rx="4.2" ry="2.4" fill="#fb7185" opacity="${blushOpacity}"/>
-          <!-- 嘴巴 -->
-          ${mouth}
-          <!-- 手臂 -->
-          ${leftArm}
-          ${rightArm}
-          <!-- 经典红色T恤 -->
-          <path d="M25 60 L55 60 L58 79 L22 79 Z" rx="6" fill="#ef4444" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
-          <!-- 经典黄色短裤 -->
-          <path d="M24 79 L56 79 L54 90 L42 90 L40 85 L38 90 L26 90 Z" fill="#facc15" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
-        </svg>`;
-    }
 
     const wrap = document.createElement('div');
     wrap.id = 'ioriSitePet';
@@ -222,11 +178,20 @@
 
     const avatar = document.createElement('div');
     avatar.className = 'iori-pet-avatar';
+    avatar.style.cssText = 'width:76px;height:76px;border-radius:9999px;background:#ffffff;border:2.5px solid rgba(255,255,255,0.92);overflow:visible;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(15,23,42,0.35);';
     avatar.title = '我是蜡笔小新，点我互动～';
 
-    const svgHolder = document.createElement('div');
-    svgHolder.style.cssText = 'width:100%;height:100%;';
-    svgHolder.innerHTML = renderShinChanSvg('happy');
+    const imgWrap = document.createElement('div');
+    imgWrap.style.cssText = 'width:100%;height:100%;border-radius:9999px;overflow:hidden;transition:transform 0.45s cubic-bezier(0.22,1,0.36,1);';
+    const petImg = document.createElement('img');
+    petImg.src = '/custom/shinchan-pet.jpg';
+    petImg.alt = '蜡笔小新';
+    petImg.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;';
+    imgWrap.appendChild(petImg);
+
+    const moodBadge = document.createElement('span');
+    moodBadge.textContent = MOODS[0].badge;
+    moodBadge.style.cssText = 'position:absolute;left:-4px;top:-4px;width:22px;height:22px;border-radius:9999px;background:rgba(15,23,42,0.82);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.28);pointer-events:none;';
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
@@ -238,7 +203,7 @@
       sessionStorage.setItem('iori_pet_hidden', '1');
       wrap.remove();
     });
-    avatar.append(svgHolder, closeBtn);
+    avatar.append(imgWrap, moodBadge, closeBtn);
 
     let bubbleTimer = null;
     let quoteIdx = 0;
@@ -249,20 +214,22 @@
       bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 3800);
     };
 
-    const setMood = (mood) => {
-      svgHolder.innerHTML = renderShinChanSvg(mood);
+    const applyMood = (idx) => {
+      const m = MOODS[idx % MOODS.length];
+      moodBadge.textContent = m.badge;
+      imgWrap.style.transform = m.anim;
     };
 
-    // 随时间定时自动切换小新动作与表情（每 6 秒变化一次）
+    // 随时间定时自动切换小新动作与表情（每 5 秒变化一次）
     setInterval(() => {
       if (document.hidden) return;
       currentMoodIdx = (currentMoodIdx + 1) % MOODS.length;
-      setMood(MOODS[currentMoodIdx]);
-    }, 6000);
+      applyMood(currentMoodIdx);
+    }, 5000);
 
     avatar.addEventListener('click', () => {
       currentMoodIdx = (currentMoodIdx + 1) % MOODS.length;
-      setMood(MOODS[currentMoodIdx]);
+      applyMood(currentMoodIdx);
       avatar.classList.remove('is-bouncing');
       void avatar.offsetWidth;
       avatar.classList.add('is-bouncing');

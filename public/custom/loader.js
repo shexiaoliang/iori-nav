@@ -66,9 +66,9 @@
     if (config.viewMode?.enabled) tasks.push(loadScript('/custom/view-mode.js'));
     if (config.themeEngine?.enabled) tasks.push(loadScript('/custom/theme-engine.js'));
     if (config.resilience?.enabled) tasks.push(loadScript('/custom/resilience.js'));
-    if (config.uxEnhance?.enabled) tasks.push(loadScript('/custom/ux-enhance.js?v=5'));
-    if (config.wallpaperGallery?.enabled) tasks.push(loadScript('/custom/wallpaper-gallery.js?v=5'));
-    if (config.effects?.enabled || config.pet?.enabled) tasks.push(loadScript('/custom/effects-pet.js?v=5'));
+    if (config.uxEnhance?.enabled) tasks.push(loadScript('/custom/ux-enhance.js?v=6'));
+    if (config.wallpaperGallery?.enabled) tasks.push(loadScript('/custom/wallpaper-gallery.js?v=6'));
+    if (config.effects?.enabled || config.pet?.enabled) tasks.push(loadScript('/custom/effects-pet.js?v=6'));
 
     await Promise.all(tasks);
 
