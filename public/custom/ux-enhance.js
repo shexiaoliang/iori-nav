@@ -3,20 +3,31 @@
   if (!cfg || !cfg.enabled) return;
 
   // ---------------- 1. 图标三级兜底（主源 -> Google -> Xinac -> 首字母 SVG） ----------------
-  const PALETTE = ['#416d9d', '#2563eb', '#7c3aed', '#db2777', '#059669', '#d97706', '#0891b2', '#4f46e5'];
+  const GRADIENT_PAIRS = [
+    ['#3b82f6', '#6366f1'], ['#ec4899', '#f43f5e'], ['#10b981', '#06b6d4'],
+    ['#f59e0b', '#ef4444'], ['#8b5cf6', '#d946ef'], ['#0ea5e9', '#2563eb'],
+    ['#14b8a6', '#22c55e'], ['#f97316', '#eab308'], ['#6366f1', '#8b5cf6'],
+    ['#0284c7', '#4f46e5'], ['#059669', '#0d9488'], ['#e11d48', '#9333ea'],
+  ];
 
-  function hashColor(text) {
-    let h = 0;
+  function hashPair(text) {
+    let h = 2166136261;
     const str = String(text || 'N');
-    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
-    return PALETTE[h % PALETTE.length];
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return GRADIENT_PAIRS[h % GRADIENT_PAIRS.length];
   }
 
-  function makeLetterSvgDataUri(title) {
-    const ch = String(title || '?').trim().charAt(0).toUpperCase() || '?';
-    const safeChar = ch.replace(/[<>&"']/g, '');
-    const bg = hashColor(title);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="30" font-weight="700">${safeChar}</text></svg>`;
+  function makeLetterSvgDataUri(title, hostname) {
+    const clean = String(title || hostname || '?').replace(/^[\[\(【（\s]+/, '').trim();
+    const isAscii = /^[A-Za-z0-9]/.test(clean);
+    const label = (isAscii ? clean.slice(0, 2).toUpperCase() : clean.slice(0, 1)) || '?';
+    const safeLabel = label.replace(/[<>&"']/g, '');
+    const [c1, c2] = hashPair((title || '') + '|' + (hostname || ''));
+    const fontSize = safeLabel.length > 1 ? 24 : 30;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="${fontSize}" font-weight="700">${safeLabel}</text></svg>`;
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
 
@@ -40,21 +51,22 @@
 
     if (step === 0 && hostname) {
       img.dataset.fallbackStep = '1';
-      img.src = `https://api.xinac.net/icon/?url=https://${encodeURIComponent(hostname)}`;
+      img.src = `https://favicon.im/${encodeURIComponent(hostname)}?larger=true`;
       return;
     }
     if (step === 1 && hostname) {
       img.dataset.fallbackStep = '2';
-      img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=64`;
+      img.src = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=128`;
       return;
     }
     img.dataset.fallbackStep = '3';
     img.dataset.fallbackDone = '1';
-    img.src = makeLetterSvgDataUri(title);
+    img.src = makeLetterSvgDataUri(title, hostname);
   }
 
   function isIconBrokenOrBlank(img) {
     if (!img.complete) return false;
+    // 捕获破图(0x0)、1x1透明占位、以及 faviconsnap 默认极小灰球(16x16以下低质占位)
     return img.naturalWidth <= 2 || img.naturalHeight <= 2;
   }
 
@@ -206,4 +218,50 @@
       inp.addEventListener('input', clearSelection);
     });
   }
+
+  // ---------------- 3. 分类栏单行滚轮横向滚动 + 卡片/APP/紧凑视图标题悬停跑马灯 ----------------
+  const navBar = document.getElementById('horizontalCategoryNav');
+  if (navBar) {
+    navBar.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && navBar.scrollWidth > navBar.clientWidth) {
+        e.preventDefault();
+        navBar.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+  }
+
+  function initHoverMarquee() {
+    const grid = document.getElementById('sitesGrid');
+    if (!grid) return;
+
+    grid.addEventListener('mouseenter', (e) => {
+      const card = e.target.closest?.('.site-card');
+      if (!card) return;
+      const titleEl = card.querySelector('.site-title');
+      if (!titleEl) return;
+
+      let track = titleEl.querySelector('.iori-marquee-track');
+      if (!track) {
+        const text = titleEl.textContent || '';
+        track = document.createElement('span');
+        track.className = 'iori-marquee-track';
+        track.textContent = text;
+        titleEl.textContent = '';
+        titleEl.appendChild(track);
+        titleEl.classList.add('iori-marquee-host');
+      }
+
+      const overflow = Math.ceil(track.scrollWidth - titleEl.clientWidth);
+      if (overflow > 4) {
+        const duration = Math.max(2.6, Math.min(9, overflow / 34 + 1.8));
+        track.style.setProperty('--marquee-dist', `-${overflow + 8}px`);
+        track.style.setProperty('--marquee-dur', `${duration.toFixed(2)}s`);
+        track.classList.add('is-overflowing');
+      } else {
+        track.classList.remove('is-overflowing');
+      }
+    }, true);
+  }
+
+  initHoverMarquee();
 })();

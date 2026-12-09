@@ -2,7 +2,52 @@
   const cfg = window.IoriCustomConfig || {};
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
-  // ---------------- 1. 炫酷动态星空微粒 + 点击星光特效 ----------------
+  // ---------------- 1. 定时随机个性签名（替代丑陋的一言灰色长条） ----------------
+  const SIGNATURES = [
+    '山高路远，但见风光无限 · She\'s Atlas',
+    '星光不问赶路人，时光不负有心人 ✨',
+    'Stay hungry, stay foolish, keep exploring.',
+    '把热爱的事做到极致，本身就是一种浪漫',
+    '心有所期，全力以赴，定有所成 🚀',
+    '探索未知边界，记录每一次灵感闪光',
+    '静水深流，行稳致远 · Xiaoliang She',
+    '日拱一卒，功不唐捐，静待花开 🌸',
+    '代码与科研皆是诗，点亮自己的数字星海',
+    '保持好奇，温柔坚定，向着光的方向生长',
+  ];
+
+  function initRotatingSignature() {
+    const el = document.getElementById('hitokoto_text');
+    if (!el) return;
+    let idx = Math.floor(Math.random() * SIGNATURES.length);
+
+    const showSignature = (nextIdx) => {
+      el.classList.add('iori-quote-fade');
+      setTimeout(() => {
+        el.textContent = SIGNATURES[nextIdx % SIGNATURES.length];
+        el.removeAttribute('href');
+        el.removeAttribute('target');
+        el.title = '点击切换下一句个性签名';
+        el.classList.remove('iori-quote-fade');
+      }, 320);
+    };
+
+    // 稍晚于原生 initHitokoto 执行，接管为干净的随机个性签名轮播
+    setTimeout(() => showSignature(idx), 900);
+    setInterval(() => {
+      idx = (idx + 1) % SIGNATURES.length;
+      showSignature(idx);
+    }, 12000);
+
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      idx = (idx + 1) % SIGNATURES.length;
+      showSignature(idx);
+    });
+  }
+  initRotatingSignature();
+
+  // ---------------- 2. 炫酷动态星空微粒 + 点击星光烟花 ----------------
   if (cfg.effects?.enabled && !reducedMotion) {
     const canvas = document.createElement('canvas');
     canvas.id = 'ioriEffectsCanvas';
@@ -95,19 +140,71 @@
     window.addEventListener('beforeunload', () => cancelAnimationFrame(rafId));
   }
 
-  // ---------------- 2. 可爱互动网站小宠物（星空小猫） ----------------
+  // ---------------- 3. 动态蜡笔小新网站小宠物（随时间切换动作/表情 + 点击互动） ----------------
   if (cfg.pet?.enabled) {
     if (sessionStorage.getItem('iori_pet_hidden') === '1') return;
 
     const QUOTES = [
-      '晓亮同学，今天科研与论文推进顺利吗？✨',
-      '点右上角壁纸按钮，可以随时切换美女/风景壁纸哦 🖼️',
-      '按 Ctrl+K 或 / 可以秒搜你的 136 个书签 ⚡',
-      '双击页脚文字，或连点 3 次 XL 头像可悄悄进后台 🤫',
-      '记得喝口水、远眺 20 秒，保护眼睛呀 👀',
-      '喵呜～ 摸摸头给你加满今日好运 buff 🐾',
-      '灵感来了就记下来，She\'s Atlas 陪你探索星海 🌟',
+      '动感超人光波！biubiu～ 晓亮哥哥加油！⚡',
+      '大象大象～ 今天科研论文推进顺利吗？😜',
+      '吃块巧克比饼干休息 2 分钟吧～ 🍪',
+      '点右上角壁纸按钮，可以随时换美女和风景壁纸哦 🖼️',
+      '嘿嘿，双击页脚文字或者连点 3 次 XL 头像可以进后台 🤫',
+      '按 Ctrl+K 或 / 秒搜全站，动感光波搜索！✨',
+      '不要总盯着屏幕啦，远眺一下保护眼睛哟 👀',
     ];
+
+    const MOODS = ['happy', 'wink', 'shy', 'excited'];
+    let currentMoodIdx = 0;
+
+    function renderShinChanSvg(mood) {
+      const leftEye = mood === 'wink'
+        ? '<path d="M27 39 Q32 35 37 39" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>'
+        : '<circle cx="32" cy="39" r="4.6" fill="#111"/><circle class="pet-pupil" cx="33.2" cy="37.8" r="1.6" fill="#fff"/>';
+      const rightEye = mood === 'excited'
+        ? '<path d="M44 39 Q49 34 54 39" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/>'
+        : '<circle cx="49" cy="39" r="4.6" fill="#111"/><circle class="pet-pupil" cx="50.2" cy="37.8" r="1.6" fill="#fff"/>';
+      const mouth = mood === 'excited'
+        ? '<ellipse cx="40" cy="52" rx="6" ry="5" fill="#ef4444" stroke="#111" stroke-width="1.8"/>'
+        : mood === 'shy'
+          ? '<path d="M36 51 Q40 54 44 51" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"/>'
+          : '<path d="M35 50 Q40 56 46 50" fill="#ef4444" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>';
+      const blushOpacity = mood === 'shy' ? '0.8' : '0.45';
+      const leftArm = mood === 'excited'
+        ? '<path d="M25 65 Q12 52 15 44" fill="none" stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round"/>'
+        : '<path d="M25 66 Q16 70 14 63" fill="none" stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round"/>';
+      const rightArm = mood === 'wink' || mood === 'excited'
+        ? '<path d="M55 65 Q68 52 65 44" fill="none" stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round"/>'
+        : '<path d="M55 66 Q64 70 66 63" fill="none" stroke="#fed7aa" stroke-width="6.5" stroke-linecap="round"/>';
+
+      return `
+        <svg viewBox="0 0 80 96" width="100%" height="100%" aria-hidden="true">
+          <!-- 招牌圆润小脸与肉肉脸颊 -->
+          <path d="M18 36 C16 20, 27 12, 41 12 C56 12, 65 21, 63 36 C65 48, 57 59, 41 59 C23 59, 14 50, 18 36 Z" fill="#fed7aa" stroke="#1f2937" stroke-width="2.2"/>
+          <!-- 经典黑短发 -->
+          <path d="M18 33 C17 18, 28 10, 41 10 C55 10, 64 19, 63 32 C58 23, 50 20, 41 20 C31 20, 23 24, 18 33 Z" fill="#18181b"/>
+          <!-- 左耳 -->
+          <circle cx="16" cy="40" r="4.5" fill="#fed7aa" stroke="#1f2937" stroke-width="2"/>
+          <!-- 灵魂浓黑粗眉 -->
+          <path d="M24 29 Q31 23 38 28" fill="none" stroke="#111" stroke-width="4.8" stroke-linecap="round"/>
+          <path d="M43 28 Q50 23 57 29" fill="none" stroke="#111" stroke-width="4.8" stroke-linecap="round"/>
+          <!-- 眼睛 -->
+          ${leftEye}
+          ${rightEye}
+          <!-- 腮红 -->
+          <ellipse cx="24" cy="46" rx="4.2" ry="2.4" fill="#fb7185" opacity="${blushOpacity}"/>
+          <ellipse cx="56" cy="46" rx="4.2" ry="2.4" fill="#fb7185" opacity="${blushOpacity}"/>
+          <!-- 嘴巴 -->
+          ${mouth}
+          <!-- 手臂 -->
+          ${leftArm}
+          ${rightArm}
+          <!-- 经典红色T恤 -->
+          <path d="M25 60 L55 60 L58 79 L22 79 Z" rx="6" fill="#ef4444" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- 经典黄色短裤 -->
+          <path d="M24 79 L56 79 L54 90 L42 90 L40 85 L38 90 L26 90 Z" fill="#facc15" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+        </svg>`;
+    }
 
     const wrap = document.createElement('div');
     wrap.id = 'ioriSitePet';
@@ -118,49 +215,23 @@
 
     const avatar = document.createElement('div');
     avatar.className = 'iori-pet-avatar';
-    avatar.title = '点我互动～';
-    avatar.innerHTML = `
-      <svg viewBox="0 0 80 80" width="100%" height="100%" aria-hidden="true">
-        <defs>
-          <linearGradient id="petFur" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#312e81"/>
-            <stop offset="100%" stop-color="#1e1b4b"/>
-          </linearGradient>
-          <linearGradient id="petBell" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fde047"/>
-            <stop offset="100%" stop-color="#f59e0b"/>
-          </linearGradient>
-        </defs>
-        <path d="M18 32 L14 12 L32 22 Z" fill="url(#petFur)" stroke="#818cf8" stroke-width="2"/>
-        <path d="M62 32 L66 12 L48 22 Z" fill="url(#petFur)" stroke="#818cf8" stroke-width="2"/>
-        <path d="M19 28 L18 17 L28 23 Z" fill="#f9a8d4" opacity="0.8"/>
-        <path d="M61 28 L62 17 L52 23 Z" fill="#f9a8d4" opacity="0.8"/>
-        <circle cx="40" cy="44" r="24" fill="url(#petFur)" stroke="#818cf8" stroke-width="2.2"/>
-        <circle cx="31" cy="42" r="5" fill="#fff"/>
-        <circle cx="49" cy="42" r="5" fill="#fff"/>
-        <circle class="pet-pupil" cx="31" cy="42" r="2.6" fill="#0f172a"/>
-        <circle class="pet-pupil" cx="49" cy="42" r="2.6" fill="#0f172a"/>
-        <circle cx="32" cy="40.5" r="1" fill="#fff"/>
-        <circle cx="50" cy="40.5" r="1" fill="#fff"/>
-        <ellipse cx="25" cy="48" rx="3.2" ry="1.8" fill="#f472b6" opacity="0.55"/>
-        <ellipse cx="55" cy="48" rx="3.2" ry="1.8" fill="#f472b6" opacity="0.55"/>
-        <path d="M36 49 Q40 53 44 49" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
-        <polygon points="40,46 38,48.5 42,48.5" fill="#f472b6"/>
-        <circle cx="40" cy="67" r="4.5" fill="url(#petBell)"/>
-        <path d="M40 16 L41.5 19.5 L45 21 L41.5 22.5 L40 26 L38.5 22.5 L35 21 L38.5 19.5 Z" fill="#fde047"/>
-      </svg>`;
+    avatar.title = '我是蜡笔小新，点我互动～';
+
+    const svgHolder = document.createElement('div');
+    svgHolder.style.cssText = 'width:100%;height:100%;';
+    svgHolder.innerHTML = renderShinChanSvg('happy');
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'iori-pet-close';
     closeBtn.textContent = '×';
-    closeBtn.title = '暂时收起小宠物';
+    closeBtn.title = '暂时收起小新';
     closeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       sessionStorage.setItem('iori_pet_hidden', '1');
       wrap.remove();
     });
-    avatar.appendChild(closeBtn);
+    avatar.append(svgHolder, closeBtn);
 
     let bubbleTimer = null;
     let quoteIdx = 0;
@@ -168,30 +239,33 @@
       bubble.textContent = msg;
       bubble.classList.add('show');
       clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 3600);
+      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 3800);
     };
 
+    const setMood = (mood) => {
+      svgHolder.innerHTML = renderShinChanSvg(mood);
+    };
+
+    // 随时间定时自动切换小新动作与表情（每 6 秒变化一次）
+    setInterval(() => {
+      if (document.hidden) return;
+      currentMoodIdx = (currentMoodIdx + 1) % MOODS.length;
+      setMood(MOODS[currentMoodIdx]);
+    }, 6000);
+
     avatar.addEventListener('click', () => {
+      currentMoodIdx = (currentMoodIdx + 1) % MOODS.length;
+      setMood(MOODS[currentMoodIdx]);
+      avatar.classList.remove('is-bouncing');
+      void avatar.offsetWidth;
+      avatar.classList.add('is-bouncing');
       say(QUOTES[quoteIdx % QUOTES.length]);
       quoteIdx += 1;
     });
 
-    // 眼睛跟随鼠标轻微转动
-    document.addEventListener('mousemove', (e) => {
-      const rect = avatar.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = Math.max(-1.8, Math.min(1.8, (e.clientX - cx) / 140));
-      const dy = Math.max(-1.6, Math.min(1.6, (e.clientY - cy) / 140));
-      avatar.querySelectorAll('.pet-pupil').forEach((p, idx) => {
-        p.setAttribute('cx', String((idx === 0 ? 31 : 49) + dx));
-        p.setAttribute('cy', String(42 + dy));
-      });
-    }, { passive: true });
-
     wrap.append(bubble, avatar);
     document.body.appendChild(wrap);
 
-    setTimeout(() => say('欢迎回到 She\'s Atlas，晓亮同学！✨'), 1200);
+    setTimeout(() => say('嗨！我是小新，欢迎回到晓亮星图～ ✨'), 1200);
   }
 })();
