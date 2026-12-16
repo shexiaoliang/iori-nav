@@ -1,88 +1,113 @@
 # 个人导航站后期自主修改与维护指南（CUSTOM_GUIDE）
 
-本导航站基于 `jy02739244/iori-nav` 底座，采用 **Cloudflare 全家桶（Pages + D1 + KV + Workers AI）纯 Serverless 架构**，并将所有二次开发增强模块独立隔离在 `public/custom/` 目录中，便于日常维护与同步上游更新。
+本导航站（**She's Atlas**）基于 `jy02739244/iori-nav` 底座，采用 **Cloudflare 全家桶（Pages + Workers + D1 + KV + R2 + Workers AI + WAF + UptimeFlare）纯 Serverless 架构**，并将所有二次开发增强模块独立隔离在 `public/custom/` 目录中，便于日常维护、多机协同与同步上游更新。
 
 ---
 
-## 一、日常使用与后台管理（无需改代码）
+## 一、全部访问入口与日常后台管理（无需改代码）
 
-- **主站地址**：`https://nav.789666888.xyz`
-- **测试预览站（`dev` 分支）**：`https://dev-nav.sxl1314.dpdns.org`
-- **后台管理入口**：`https://nav.789666888.xyz/admin`
-  - 即使在后台设置里勾选了「隐藏后台入口图标」，仍可通过**双击页脚文字**或**连续点击 3 次站点标题/头像**平滑进入后台。
-- **修改管理员账号密码**：
-  - 打开 Cloudflare 控制台 → **存储和数据库** → **Workers KV** → 点进 `NAV_AUTH` → 修改 `admin_username` 和 `admin_password` 即可立即生效。
+| 用途 | 访问地址 | 说明 |
+| :--- | :--- | :--- |
+| **导航主站（生产）** | `https://nav.789666888.xyz` | 对接 `master` 分支，日常使用入口 |
+| **测试预览站（开发）** | `https://dev-nav.sxl1314.dpdns.org` | 对接 `dev` 分支，改代码后先在此预览验收 |
+| **后台管理入口** | `https://nav.789666888.xyz/admin` | 书签、分类、外观、导入导出与缓存刷新 |
+| **服务监控大屏** | `https://status.789666888.xyz` | UptimeFlare 每分钟巡检（`/api/data` 联动顶栏绿点） |
+| **R2 专属图床** | `https://img.789666888.xyz` | 存放自定义图片/壁纸（已配 WAF 防盗链 + 8GB 告警） |
+
+- **隐藏后台图标后的暗门入口**：在首页**双击页脚文字**或**连续点击 3 次站点标题/头像**即可平滑跳转 `/admin`。
+- **修改管理员账号密码**：打开 Cloudflare 控制台 → **存储和数据库 → Workers KV → `NAV_AUTH`** → 修改 `admin_username` 和 `admin_password` 即可立即生效。
 
 ### 直接在 `/admin` 网页后台可完成的操作
-1. **书签与分类管理**：新增/编辑/删除书签、拖拽排序、多级分类、设置**私密分类 / 私密书签**（未登录访客完全不可见）。
-2. **批量导入浏览器书签**：后台点击「导入 → 上传文件」，直接上传 Chrome / Edge / Safari 导出的书签 `.html` 文件；也可使用「公共书签库」一键导入。
-3. **AI 自动补全网站描述**：在后台点击 AI 补全即可调用已绑定的 Cloudflare Workers AI 自动生成简介。
-4. **外观与布局**：开启左侧可折叠边栏（融合经典左侧分类布局）、开启站外搜索（Google / Baidu / GitHub）、设置 PC/手机列数、毛玻璃强度、壁纸与背景虚化。
+1. **书签与分类管理**：新增/编辑/删除书签、拖拽排序、多级分类（点击一级分类自动汇总展示下属所有子分类书签）、设置**私密分类 / 私密书签**（未登录访客完全不可见）。
+2. **批量导入与导出**：后台「导入 → 上传文件」支持浏览器导出的 `.html` 书签或 `.json` 备份；「导出」可一键下载完整 JSON 备份。
+3. **AI 自动补全网站描述**：调用已绑定的 Cloudflare Workers AI 自动生成书签简介。
+4. **外观、壁纸与缓存**：站名/副标题/页脚、站外搜索、隐藏后台图标、高清壁纸与毛玻璃强度；**每次修改设置或代码上线后，记得点「刷新缓存」清空 KV 中的旧首页 HTML 缓存**。
 
 ---
 
-## 二、一键开关增强功能（仅改 `public/custom/features.json`）
+## 二、前台直接可用的交互功能与快捷键（免登录）
 
-所有二次开发增强功能均由 [`public/custom/features.json`](public/custom/features.json) 统一控制，只需把对应模块的 `"enabled"` 改为 `true`（开启）或 `false`（关闭），推送到 GitHub 后 Cloudflare Pages 会自动重新部署：
+- **右上角三功能按钮**：
+  - **视图切换**：标准毛玻璃卡片 / APP 52×52 方正图标 / 紧凑高密度视图（本地记忆）。
+  - **主题皮肤面板**：6 套精选预设（默认 / 极简白 / 深空蓝 / Claude 暖米 / 赛博紫灰 / 森林墨绿）+ `tweakcn` CSS/JSON 安全导入、导出、一键回退与恢复默认。
+  - **壁纸图库面板**：4 大类（唯美人像 / 绝美风景 / 赛博星空 / 极简美学）24 张高清壁纸 + 0~12px 背景虚化滑块 + 随机换图 + 自定义壁纸 URL。
+- **键盘快捷键**：`/` 或 `Ctrl+K`（Mac 为 `Cmd+K`）聚焦搜索，`↑`/`↓`/`Enter` 选定打开，`Esc` 关闭弹窗或清空搜索。
+- **顶栏仪表盘 & 特效宠物**：实时时钟、问候语、农历与节气、天气、UptimeFlare 实时绿点徽章、12 秒随机流光签名（点击可切换）、星空微粒特效、左下角互动小新宠物（点击蹦跳弹出台词，悬停 `×` 可本会话隐藏）。
+
+---
+
+## 三、一键开关增强功能（仅改 `public/custom/features.json`）
+
+所有二次开发增强功能均由 [`public/custom/features.json`](public/custom/features.json) 统一控制，将对应模块的 `"enabled"` 改为 `true`（开启）或 `false`（关闭），推送到 GitHub 后 Cloudflare Pages 会自动重新部署：
 
 | 配置节点 | 功能说明 | 常用可调参数 |
 | :--- | :--- | :--- |
-| `widgetBar` | 顶栏智能仪表盘（时钟、问候语、农历节气、天气、头像快捷入口、服务状态徽章） | `showClock`、`showGreeting`、`showLunar`、`showWeather`、`weatherCity`、`weatherAutoIp`、`avatar.linkUrl`、`statusBadge.enabled` |
-| `viewMode` | 顶部视图一键切换（标准卡片 / APP 极简图标 / 紧凑高密度） | `defaultMode`（`"card"` / `"app"` / `"compact"`） |
-| `themeEngine` | 高颜值主题皮肤面板 + `tweakcn` CSS/JSON 主题导入、导出与一键回退 | `defaultPreset`（`"default"` / `"minimal-white"` / `"deep-space"` / `"claude-warm"` / `"cyber-violet"` / `"forest-emerald"`） |
-| `resilience` | 双击页脚 / 三击标题进后台 + 断网公开书签本地容灾快照（严格不缓存私密书签） | `doubleClickFooterAdmin`、`tripleClickLogoAdmin`、`enableOfflineCache` |
-| `uxEnhance` | 图标三级兜底（主源 → Google → Xinac → 首字母 SVG）+ 快捷键（`/`、`Ctrl/Cmd+K`、`↑/↓/Enter`、`Esc`） | `iconFallback`、`keyboardShortcuts` |
-| `pwa` | 手机“添加到主屏幕”与桌面端独立应用安装（仅缓存静态资源，严禁缓存后台与私密接口） | `enabled` |
+| `widgetBar` | 顶栏智能仪表盘（时钟、问候语、农历节气、天气、头像徽章、UptimeFlare 实时绿点） | `showClock`、`showGreeting`、`showLunar`、`showWeather`、`weatherCity`、`weatherAutoIp`、`avatar`、`statusBadge` |
+| `viewMode` | 右上角三视图一键切换（标准卡片 / APP 图标 / 紧凑视图） | `defaultMode`（`"card"` / `"app"` / `"compact"`） |
+| `themeEngine` | 6 套精选主题 + `tweakcn` CSS/JSON 导入、导出与恢复默认 | `defaultPreset` |
+| `wallpaperGallery` | 4 大类 24 张高清壁纸图库 + 虚化滑块 + 自定义 URL | `enabled` |
+| `resilience` | 双击页脚 / 三击标题进后台 + 断网公开书签本地容灾快照（严格不缓存私密书签） | `doubleClickFooterAdmin`、`tripleClickLogoAdmin`、`enableOfflineCache`、`cacheMaxAgeHours` |
+| `uxEnhance` | 懒加载图标多源兜底（降级至双色渐变 SVG）+ 快捷键 + 单行滚动分类栏防裁切 + 悬停长标题无缝循环跑马灯 | `iconFallback`、`keyboardShortcuts` |
+| `effects` | 12 秒随机流光个性签名 + 轻量级飘浮星空微粒与点击星光特效 | `enabled` |
+| `pet` | 左下角动态高清卡通互动宠物 | `enabled` |
+| `pwa` | 跨端 PWA 独立应用安装（`features.json` 网络优先，严禁缓存 `/admin`、`/api/` 与动态 HTML） | `enabled` |
 
 ---
 
-## 三、双分支安全开发与同步上游更新
+## 四、多机双向协同与双分支安全开发
 
-仓库采用双分支策略：
-- **`dev` 分支**：开发与验证分支（自动部署到 `dev-nav.sxl1314.dpdns.org` 预览测试）。
-- **`master` 分支**：生产主分支（自动部署到 `nav.789666888.xyz`）。
-
-### 如何安全合并上游 `jy02739244/iori-nav` 更新
-所有自研代码都隔离在 `public/custom/`，`public/index.html` 仅做了 4 行挂载，合并上游几乎无冲突：
-
-```bash
-# 1. 拉取上游最新代码
-git fetch upstream
-
-# 2. 先在 dev 分支合并上游更新并验证
+### 1. 在任意电脑开工前（拉取另一台电脑的最新改动）
+```powershell
+# 同步导航站主仓库
+cd "<WORKSPACE_DIR>\iori-nav"
+git fetch --all --tags
 git checkout dev
-git merge upstream/master
+git pull --rebase origin dev
 
-# 3. 检查语法与测试
-npm run check:syntax
-npm test
+# 同步监控大屏仓库
+cd "<WORKSPACE_DIR>\UptimeFlare"
+git fetch --all --tags
+git pull --rebase origin main
 
-# 4. 推送到 dev 预览站验收无误后，合并到 master 上线
-git push origin dev
-git checkout master
-git merge dev
-git push origin master
+# 同步私有维护蓝图仓库
+cd "<WORKSPACE_DIR>\personal-nav-playbook"
+git fetch --all --tags
+git pull --rebase origin main
 ```
 
+### 2. 双分支发布（先 `dev` 预览验收，再合 `master` 上线）
+```powershell
+cd "<WORKSPACE_DIR>\iori-nav"
+npm.cmd run check:syntax
+git add .
+git -c core.hooksPath=.git/no-hooks commit -m "简明中文提交说明"
+git push origin dev
+
+# 在 https://dev-nav.sxl1314.dpdns.org 预览无误后合并到 master：
+git -c core.hooksPath=.git/no-hooks checkout master
+git pull --rebase origin master
+git -c core.hooksPath=.git/no-hooks merge dev
+git push origin master
+git -c core.hooksPath=.git/no-hooks checkout dev
+```
+*(若修改了 `public/js/*`、`public/css/*` 或 `public/custom/*` 静态资源，务必同步递增 `public/index.html` / `loader.js` 的 `?v=` 版本号与 `public/sw.js` 的 `CACHE_NAME`，上线后在 `/admin` 点击「刷新缓存」。)*
+
+### 3. 安全合并上游 `jy02739244/iori-nav` 更新
+```powershell
+git fetch upstream
+git checkout dev
+git merge upstream/master
+npm.cmd run check:syntax
+```
+在 `dev` 预览站验证通过后再按上面步骤合并推送至 `master`。
+
 ---
 
-## 四、数据备份命令
+## 五、数据备份与可选加固
 
-可通过以下两种方式随时备份全部书签与分类数据：
-1. **网页后台一键导出**：登录 `/admin` → 点击「导出」下载 JSON 备份文件（最简单）。
-2. **命令行导出完整 D1 SQL 快照**：
-   ```bash
-   npx wrangler d1 export book --remote --output=backup-d1.sql
-   ```
-
----
-
-## 五、可选进阶加固与生态联动（纯 Cloudflare 免费额度）
-
-1. **开启 Turnstile 登录人机验证**：
-   - 在 Cloudflare 左侧进入 **Turnstile** → 添加站点（域名填 `nav.789666888.xyz` 和 `dev-nav.sxl1314.dpdns.org`）。
-   - 将生成的 `Site Key` 和 `Secret Key` 填入 Pages 项目 `iori-nav` 的 **设置 → 变量和机密**（变量名 `TURNSTILE_SITE_KEY`、`TURNSTILE_SECRET_KEY`），重新部署即可。
-2. **挂载 UptimeFlare 服务状态监控**：
-   - 部署 UptimeFlare 后，将 `public/custom/features.json` 中 `widgetBar.statusBadge.enabled` 设为 `true`，填入 `url`（如 `https://status.789666888.xyz`）及状态接口即可在顶栏实时展示服务在线状态。
-3. **整站加密（可选）**：
-   - 如希望整个导航站完全不对外公开，可在 Cloudflare **Zero Trust → Access → Applications** 中为 `nav.789666888.xyz` 添加自托管应用策略（免费支持 50 用户，可用邮箱验证码或 GitHub 登录）。
+1. **书签数据备份**：
+   - 网页后台 `/admin` → 点击「导出」下载 JSON 备份（最快捷）。
+   - 命令行导出 D1 完整 SQL：`npx wrangler d1 export book --remote --output=backup-d1.sql`。
+2. **可选安全加固（按需开启）**：
+   - **Turnstile 登录人机验证**：在 Cloudflare 控制台创建 Turnstile 站点，将 `TURNSTILE_SITE_KEY`、`TURNSTILE_SECRET_KEY` 填入 Pages 环境变量后重部署。
+   - **Zero Trust 整站加密**：在 Cloudflare **Zero Trust → Access → Applications** 为 `nav.789666888.xyz` 添加自托管策略（免费 50 用户）。
