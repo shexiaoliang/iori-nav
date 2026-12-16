@@ -238,3 +238,19 @@ if (!sitesCols.has('new_column')) {
   alterStatements.push(env.NAV_DB.prepare("ALTER TABLE sites ADD COLUMN new_column TEXT"));
 }
 ```
+
+---
+
+## 个人二次开发与多机协同规范（重要）
+
+本仓库为个人定制部署版，与同级目录的 `../UptimeFlare` 和 `../personal-nav-playbook` 共同组成多机协同工作区：
+
+1. **当用户说「拉取项目最新状态 / 同步最新代码」或每次开工前**：
+   - 直接运行一键同步脚本 `powershell -ExecutionPolicy Bypass -File "..\personal-nav-playbook\scripts\sync-all.ps1"`，将 3 个仓库的分支与标签全部拉取至最新。
+2. **低侵入与双分支安全发布**：
+   - 所有二次开发增强模块隔离在 `public/custom/`（由 `public/custom/features.json` 控制开关），严禁破坏上游可合并性。
+   - 修改先在 `dev` 分支进行，Windows 下用 `npm.cmd run check:syntax` 校验（如遇沙盒 Husky 钩子报错使用 `git -c core.hooksPath=.git/no-hooks commit`），推 `dev` 预览验收无误后再合并推送 `master` 上线，最后切回 `dev`。
+   - 修改前端 JS/CSS 后务必同步递增 `?v=` 版本号与 `public/sw.js` 的 `CACHE_NAME`。
+3. **文档与蓝图同步**：
+   - 详见 `CUSTOM_GUIDE.md` 与 `../personal-nav-playbook/docs/08-multi-pc-sync-workflow.md`；凡有新功能、重要修复或新踩坑，须脱敏同步至 `../personal-nav-playbook` 并运行 `scripts/privacy-check.ps1` 后递增版本打 Tag 推送。
+
